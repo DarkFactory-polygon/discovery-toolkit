@@ -5,15 +5,14 @@ runtime живёт в соседнем репо `discovery`.
 
 ## Repo scope & boundaries
 
-- **Этот репо:** `discovery-toolkit` — git-корень `all_ai_orchestrators/discovery-toolkit/`, remote `git@github.com:andrei-shtanakov/discovery-toolkit.git`.
-- **Соседи (READ-ONLY reference):** все остальные подпроекты воркспейса — их код не
-  редактировать. Состав флота — `ai-orchestrators-workspace/workspace-manifest.toml`
-  (SSOT); рукописные списки соседей в CLAUDE.md не ведём — они дрейфуют.
-- **Канон имени репо = имя каталога после обычного `git clone`** (`maestro`, `libretto`).
-- Нужна правка у соседа → **стоп**: запиши handoff в `../prograph-vault/authored/notes/`
-  (кросс-проектное) или `../_cowork_output/` (черновик), не трогай его файлы.
+- **Этот репо:** `discovery-toolkit`, remote `git@github.com:DarkFactory-polygon/discovery-toolkit.git`.
+- **Соседи (READ-ONLY reference):** остальные репозитории проекта — их код не
+  редактировать. Набор репозиториев проекта ведёт devtools (DF-002 D1:
+  `release-manifest.toml`); рукописные списки соседей в CLAUDE.md не ведём — они дрейфуют.
+- **Канон имени репо = имя каталога после обычного `git clone`** (`spec-runner`, `steward`).
+- Нужна правка у соседа → **стоп**: заведи там issue (см. «Incoming requests»
+  ниже), не трогай его файлы.
 - Кросс-репные контракты — **вендорить пиненой копией внутрь**, не ссылаться наружу.
-- Полное правило (SSOT): `../prograph-vault/authored/rules/repo-boundaries.md`.
 
 ## Git workflow (у репо есть remote)
 
@@ -25,7 +24,7 @@ runtime живёт в соседнем репо `discovery`.
   невалидное — ответить с обоснованием, не применять вслепую. CI-гейт
   codex-review (где есть) — advisory-фолбэк по лейблу `codex-review`, его
   красноту/зависание не перегонять. **Copilot по умолчанию не запрашивать** —
-  только по явной просьбе владельца. SSOT: `../prograph-vault/authored/rules/git-workflow.md`.
+  только по явной просьбе владельца.
 - **Мерж — агент по умолчанию** (ADR-ECO-011 «DarkFactory», ратифицирован 2026-08-30):
   при approve ревью-контура и зелёных обязательных проверках PR мержит агент и сам
   выполняет хвост чистки ниже. Мерж — **только от профиля ai-prosto**:
@@ -47,31 +46,25 @@ runtime живёт в соседнем репо `discovery`.
   `git branch -D <ветка>`) и на origin
   `git push origin --delete <ветка>`, если GitHub не удалил сам; затем `git fetch --prune`.
 - Никогда не делать force-push в общие ветки; не трогать другие репо (см. scope выше).
-- Полное правило (SSOT): `../prograph-vault/authored/rules/git-workflow.md`.
 
-## Входящие запросы (inbox)
+## Incoming requests (inbox)
 
-В начале работы проверь входящие: `gh issue list --label inbox --state open`.
-Issue с лейблом `inbox` — запрос от соседнего репо, ещё **не** пункт плана.
-Принять = завести пункт в `TODO.md` с указанным `slug:`; принял под другим
-именем — поправь `slug:` в теле issue.
-Отказать = `gh issue close --reason "not planned"`.
-Нужна работа в соседнем репо — не редактируй его: заведи там issue
-(`slug:` + `from:` + проза). Правило: ADR-ECO-006 — канон в `ecosystem-kb`
-(каталог `prograph-vault/` в корне воркспейса),
-`authored/decisions/2026-07-28-adr-eco-006-cross-repo-issue-inbox.md`.
+At the start of work check the inbox: `gh issue list --label inbox --state open`.
+An issue with the `inbox` label is a request from a neighbouring repo, **not** yet a plan item.
+To accept = create an item in `TODO.md` with the given `slug:`; if you accepted it under a different
+name — fix the `slug:` in the issue body.
+To decline = `gh issue close --reason "not planned"`.
+If work is needed in a neighbouring repo — do not edit it: open an issue there
+(`slug:` + `from:` + prose). The rule: DF-006 in `darkfactory-vault`
+(`decisions/DF-006-cross-repo-issue-inbox.md`).
 
-Исходящее ожидание — вторая половина того же ритуала: «ждём соседа» существует
-**только** как чекбокс `TODO.md` с `@blocked_by:todo://<repo>/<id>` (переходно —
-`<repo>#<номер>`); память сессий, заметки и handoff-доки — лишь зеркало. Находка
-PF-BLOCKER-STALE по этому репо = «ожидание доставлено — действуй или переставь тег».
-Правило (SSOT): `../prograph-vault/authored/rules/cross-repo-waits.md`.
+An outgoing wait is the second half of the same ritual: "waiting for a neighbour" exists
+**only** as a `TODO.md` checkbox with `@blocked_by:todo://<repo>/<id>` (transitionally —
+`<repo>#<number>`); session memory, notes and handoff docs are merely a mirror. A
+PF-BLOCKER-STALE finding for this repo = "the wait has been delivered — act or re-point the tag".
 
-## `../_cowork_output/` — dev-only
+## Paths outside this repository
 
-Координационный dev-scratch воркспейса; у пользователей и клонов проекта его НЕТ.
-Shipped/runtime-код никогда не читает и не резолвит пути под ним; кросс-репные
-контракты вендорятся пиненой копией внутрь, не ссылкой наружу. Ссылаться на него
-могут только dev-тулинг самого воркспейса и документация. Канонические факты живут
-в репо-владельце (пример: SSOT agents-catalog — `atp-platform/method/agents-catalog.toml`,
-ADR-ECO-003). Полное правило (SSOT): `../prograph-vault/authored/rules/cowork-output.md`.
+Code in this repository never reads or resolves a path outside it (DF-021 D1 in
+`darkfactory-vault`). Cross-repo contracts are vendored as a pinned copy inside, not
+referenced outwards; the pin names the producing repository of the project.
