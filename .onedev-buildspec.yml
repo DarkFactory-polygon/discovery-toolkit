@@ -1,0 +1,42 @@
+# OneDev port of .github/workflows/ci.yml (pilot, see ADR draft DF-026).
+# Validated on OneDev 17.2.11.
+# Job name stays `test`: the merge gate requires a check with exactly this name.
+version: 53
+jobs:
+- name: test
+  steps:
+  - !CheckoutStep
+    name: checkout
+    cloneCredential: !DefaultCredential {}
+    withLfs: false
+    withSubmodules: false
+    condition: SUCCESSFUL
+  - !CommandStep
+    name: pytest and ruff
+    runInContainer: true
+    image: ghcr.io/astral-sh/uv:bookworm-slim
+    interpreter: !PosixInterpreter
+      shell: sh
+      commands: |
+        set -e
+        # Lower bound of requires-python plus current CPython: pathlib behaviour
+        # differs between versions (issue #40).
+        uv python install 3.11 3.12 3.13
+        uv sync --frozen
+        for py in 3.11 3.12 3.13; do
+          echo "== pytest on $py"
+          UV_PYTHON=$py uv run --frozen --isolated pytest -q
+        done
+        uv run --frozen ruff check .
+    useTTY: false
+    runAs: '0:0'
+    condition: SUCCESSFUL
+  triggers:
+  - !BranchUpdateTrigger
+    branches: master
+    userMatch: anyone
+  - !PullRequestUpdateTrigger {}
+  retryCondition: never
+  maxRetries: 3
+  retryDelay: 30
+  timeout: 1800
