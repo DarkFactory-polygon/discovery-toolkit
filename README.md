@@ -40,3 +40,5 @@ uv run pytest                                      # L0+L1 против golden-�
 `_cowork_output/plans/2026-07-13-discovery-agent-flow-and-test-strategy.md`,
 `_cowork_output/contracts/2026-07-13-discovery-brief-contract-v0.1.md` (черновик v0.1;
 канон v1 — в этом репо).
+
+<!-- merge-guard acceptance 2026-12-18: ordinary docs PR merged by an agent -->
