@@ -26,6 +26,7 @@ tests/
 
 ```sh
 uv run gate_check.py path/to/discovery-brief.md   # линт брифа; exit 1 при ошибках
+uv run gate_check.py --quiet path/to/brief.md     # только итоговая строка по файлу, без findings
 uv run pytest                                      # L0+L1 против golden-фикстур
 ```
 
