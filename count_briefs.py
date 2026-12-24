@@ -21,7 +21,13 @@ def is_brief(path: Path) -> bool:
         text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
         return False
-    meta, _ = split_frontmatter(text)
+    try:
+        meta, _ = split_frontmatter(text)
+    except (ValueError, RecursionError):
+        # PyYAML бросает их мимо yaml.YAMLError: невозможная дата
+        # (`2026-02-30`) и слишком глубокая вложенность. Такой файл —
+        # не бриф, как и файл с битым YAML.
+        return False
     return meta is not None and meta.get("schema") == "discovery-brief"
 
 

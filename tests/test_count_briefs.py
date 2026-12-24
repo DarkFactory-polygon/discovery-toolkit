@@ -84,6 +84,46 @@ def test_non_brief_is_not_counted(tmp_path, make):
     assert count_briefs(tmp_path) == 1
 
 
+# --- frontmatter, на котором PyYAML падает не YAMLError (DFY-42) ----------
+
+
+def _impossible_date(root: Path) -> None:
+    # safe_load строит datetime.date(2026, 2, 30) → ValueError
+    write(
+        root / "bad_date.md",
+        "---\nschema: discovery-brief\ngenerated_at: 2026-02-30\n---\n\nbody\n",
+    )
+
+
+def _deeply_nested_list(root: Path) -> None:
+    # рекурсивный composer PyYAML на ~3000 уровнях → RecursionError
+    depth = 3000
+    nested = "[" * depth + "]" * depth
+    write(root / "deep.md", f"---\nschema: discovery-brief\nx: {nested}\n---\n\nbody\n")
+
+
+def test_impossible_date_is_not_a_brief(tmp_path, capsys):
+    _impossible_date(tmp_path)
+    write(tmp_path / "real.md", BRIEF)
+    assert main([str(tmp_path)]) == 0
+    assert capsys.readouterr().out == "1\n"
+
+
+def test_deeply_nested_list_is_not_a_brief(tmp_path, capsys):
+    _deeply_nested_list(tmp_path)
+    write(tmp_path / "real.md", BRIEF)
+    assert main([str(tmp_path)]) == 0
+    assert capsys.readouterr().out == "1\n"
+
+
+def test_valid_brief_counted_next_to_both_unloadable_kinds(tmp_path, capsys):
+    _impossible_date(tmp_path)
+    _deeply_nested_list(tmp_path)
+    write(tmp_path / "real.md", BRIEF)
+    assert main([str(tmp_path)]) == 0
+    assert capsys.readouterr().out == "1\n"
+
+
 # --- CLI: main() ------------------------------------------------------------
 
 
