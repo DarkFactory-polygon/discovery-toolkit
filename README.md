@@ -10,6 +10,7 @@ robin-toolkit; stateful-runtime — отдельный будущий репо `
 ```
 DISCOVERY-BRIEF-CONTRACT.md   # КАНОН: контракт discovery-brief v1.4 (frozen 2026-11-19)
 gate_check.py                 # линтер брифов: правила GC-01…GC-22 из контракта §5
+count_briefs.py               # счётчик брифов в каталоге (по frontmatter `schema: discovery-brief`)
 .claude/skills/discovery-interview/
   SKILL.md                    # оркестрация: фрейм → grounding → интервью → coverage-gate → выдача
   frames/customer.md          # problem-space (enterprise): опросник из 9 блоков, профиль feature, translation table, критерии завершения
@@ -26,6 +27,8 @@ tests/
 
 ```sh
 uv run gate_check.py path/to/discovery-brief.md   # линт брифа; exit 1 при ошибках
+uv run gate_check.py --quiet path/to/brief.md     # только итоговая строка по файлу, без findings
+uv run count_briefs.py path/to/dir                # число брифов (schema: discovery-brief) в каталоге, рекурсивно
 uv run pytest                                      # L0+L1 против golden-фикстур
 ```
 
